@@ -1,0 +1,1714 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Laporan Keuangan - Cash Flow Analytics</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root,
+      [data-theme="light"] {
+        --bg: #f5f7fa;
+        --bg-alt: #eef2f6;
+        --surface: #ffffff;
+        --surface-2: #f8fafc;
+        --surface-3: #f1f5f9;
+        --border: #e2e8f0;
+        --border-2: #cbd5e1;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --accent-green: #059669;
+        --accent-red: #dc2626;
+        --accent-blue: #2563eb;
+        --accent-indigo: #4f46e5;
+        --accent-amber: #d97706;
+        --accent-purple: #7c3aed;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        --chart-grid: #e2e8f0;
+        --transition-fast: 0.2s ease;
+        --transition-normal: 0.3s ease;
+      }
+
+      [data-theme="dark"] {
+        --bg: #0f172a;
+        --bg-alt: #1e293b;
+        --surface: #1e293b;
+        --surface-2: #334155;
+        --surface-3: #475569;
+        --border: #334155;
+        --border-2: #475569;
+        --text-primary: #f1f5f9;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --accent-green: #10b981;
+        --accent-red: #f87171;
+        --accent-blue: #3b82f6;
+        --accent-indigo: #818cf8;
+        --accent-amber: #fbbf24;
+        --accent-purple: #a78bfa;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+        --chart-grid: #334155;
+      }
+
+      body {
+        background: var(--bg);
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        color: var(--text-primary);
+        min-height: 100vh;
+        padding: clamp(1rem, 4vw, 2rem);
+        transition:
+          background var(--transition-normal),
+          color var(--transition-normal);
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      /* Header */
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.75rem;
+        flex-wrap: wrap;
+        animation: fadeInUp 0.5s ease;
+      }
+
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .header-icon {
+        width: 48px;
+        height: 48px;
+        background: var(--accent-green);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+        flex-shrink: 0;
+      }
+
+      .header h2 {
+        font-size: clamp(1.25rem, 5vw, 1.75rem);
+        color: var(--text-primary);
+      }
+
+      .header p {
+        color: var(--text-muted);
+        font-size: clamp(0.7rem, 3vw, 0.8rem);
+        margin-top: 0.25rem;
+      }
+
+      .header-badge {
+        background: var(--accent-blue);
+        color: white;
+        padding: 0.5rem 1.25rem;
+        border-radius: 40px;
+        font-size: clamp(0.65rem, 2.5vw, 0.7rem);
+        font-weight: 600;
+      }
+
+      /* Buttons */
+      .button-group {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 1.75rem;
+        flex-wrap: wrap;
+        animation: fadeInUp 0.5s ease 0.05s both;
+      }
+
+      .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 12px;
+        font-size: clamp(0.8rem, 3.5vw, 0.9rem);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all var(--transition-fast);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: none;
+      }
+
+      .btn-primary {
+        background: var(--accent-green);
+        color: white;
+      }
+      .btn-primary:hover {
+        background: #047857;
+        transform: translateY(-2px);
+      }
+
+      .btn-secondary {
+        background: var(--surface-2);
+        color: var(--text-primary);
+        border: 1px solid var(--border);
+      }
+      .btn-secondary:hover {
+        background: var(--surface-3);
+        transform: translateY(-2px);
+      }
+
+      /* Filter Section */
+      .filter-section {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.75rem;
+        animation: fadeInUp 0.5s ease 0.1s both;
+      }
+
+      .filter-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .filter-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+      }
+
+      .filter-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .filter-btn {
+        padding: 0.5rem 1rem;
+        border-radius: 10px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all var(--transition-fast);
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text-secondary);
+      }
+
+      .filter-btn.active {
+        background: var(--accent-blue);
+        color: white;
+        border-color: var(--accent-blue);
+      }
+
+      .filter-btn:hover:not(.active) {
+        background: var(--surface-3);
+      }
+
+      /* Stats Grid */
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.75rem;
+      }
+
+      .stat-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: clamp(1rem, 4vw, 1.25rem);
+        transition: all var(--transition-normal);
+        box-shadow: var(--shadow-sm);
+        animation: fadeInUp 0.5s ease forwards;
+      }
+      .stat-card:nth-child(1) {
+        animation-delay: 0.1s;
+      }
+      .stat-card:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+      .stat-card:nth-child(3) {
+        animation-delay: 0.2s;
+      }
+      .stat-card:nth-child(4) {
+        animation-delay: 0.25s;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .stat-icon {
+        font-size: 1.5rem;
+        margin-bottom: 0.75rem;
+        color: var(--text-muted);
+      }
+      .stat-title {
+        font-size: clamp(0.6rem, 2.5vw, 0.7rem);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-muted);
+        margin-bottom: 0.5rem;
+      }
+      .stat-value {
+        font-size: clamp(1.3rem, 4vw, 1.8rem);
+        font-weight: 700;
+        line-height: 1.2;
+        margin-bottom: 0.25rem;
+      }
+      .stat-sub {
+        font-size: clamp(0.6rem, 2.5vw, 0.7rem);
+        color: var(--text-secondary);
+      }
+
+      /* Stats Highlight */
+      .stats-highlight {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.75rem;
+      }
+
+      .highlight-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1rem;
+        animation: fadeInUp 0.5s ease 0.3s forwards;
+      }
+
+      .highlight-title {
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .highlight-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .highlight-item:last-child {
+        border-bottom: none;
+      }
+
+      .highlight-desc {
+        font-size: 0.85rem;
+        font-weight: 500;
+      }
+
+      .highlight-amount {
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+      .highlight-amount.income {
+        color: var(--accent-green);
+      }
+      .highlight-amount.expense {
+        color: var(--accent-red);
+      }
+
+      /* Transaction Table */
+      .transaction-section {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.25rem;
+        margin-bottom: 1.75rem;
+        animation: fadeInUp 0.5s ease 0.35s forwards;
+      }
+
+      .section-title {
+        font-size: clamp(0.9rem, 4vw, 1rem);
+        font-weight: 600;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .transaction-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: clamp(0.75rem, 3vw, 0.85rem);
+      }
+
+      .transaction-table th,
+      .transaction-table td {
+        padding: 0.75rem;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .transaction-table th {
+        background: var(--surface-2);
+        font-weight: 600;
+        color: var(--text-muted);
+        font-size: clamp(0.65rem, 2.5vw, 0.7rem);
+        text-transform: uppercase;
+      }
+
+      .transaction-table tr:hover td {
+        background: var(--surface-2);
+      }
+
+      .income {
+        color: var(--accent-green);
+        font-weight: 600;
+      }
+      .expense {
+        color: var(--accent-red);
+        font-weight: 600;
+      }
+
+      .delete-btn {
+        background: none;
+        border: none;
+        color: var(--accent-red);
+        cursor: pointer;
+        font-size: 1rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 6px;
+        transition: background var(--transition-fast);
+      }
+      .delete-btn:hover {
+        background: rgba(220, 38, 38, 0.1);
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 2rem;
+        color: var(--text-muted);
+      }
+
+      /* Chart Sections */
+      .chart-section {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.25rem;
+        margin-bottom: 1.75rem;
+        animation: fadeInUp 0.5s ease 0.4s forwards;
+      }
+
+      .chart-wrapper {
+        position: relative;
+        height: clamp(300px, 45vh, 400px);
+      }
+
+      .chart-legend {
+        display: flex;
+        gap: 1.5rem;
+        justify-content: center;
+        margin-top: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: clamp(0.7rem, 3vw, 0.8rem);
+        color: var(--text-secondary);
+      }
+
+      .legend-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+      }
+
+      .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 1rem;
+      }
+
+      /* Modal */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 10001;
+        align-items: center;
+        justify-content: center;
+      }
+      .modal.active {
+        display: flex;
+        animation: fadeIn 0.2s ease;
+      }
+
+      .modal-content {
+        background: var(--surface);
+        border-radius: 20px;
+        padding: clamp(1.25rem, 5vw, 1.75rem);
+        width: 90%;
+        max-width: 450px;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-lg);
+        animation: scaleIn 0.25s ease;
+      }
+
+      .modal-content h3 {
+        margin-bottom: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: clamp(1.1rem, 4vw, 1.3rem);
+      }
+      .modal-content input {
+        width: 100%;
+        padding: 0.75rem;
+        margin-bottom: 1rem;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        color: var(--text-primary);
+        font-size: clamp(0.8rem, 3.5vw, 0.9rem);
+        font-family: inherit;
+      }
+      .modal-content input:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+      }
+
+      .modal-actions {
+        display: flex;
+        gap: 0.75rem;
+        justify-content: flex-end;
+        margin-top: 1.25rem;
+      }
+      .modal-actions button {
+        padding: 0.6rem 1.25rem;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .modal-actions .btn-confirm {
+        background: var(--accent-green);
+        color: white;
+      }
+      .modal-actions .btn-confirm:hover {
+        background: #047857;
+      }
+      .modal-actions .btn-cancel {
+        background: var(--surface-3);
+        color: var(--text-secondary);
+      }
+
+      /* Theme Toggle */
+      .theme-toggle {
+        position: fixed;
+        bottom: 1.5rem;
+        right: 1.5rem;
+        z-index: 9999;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        cursor: pointer;
+        background: var(--surface);
+        box-shadow: var(--shadow-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: var(--accent-amber);
+        transition: all var(--transition-normal);
+      }
+      .theme-toggle:hover {
+        transform: scale(1.1);
+      }
+      .theme-toggle .icon-sun {
+        display: block;
+      }
+      .theme-toggle .icon-moon {
+        display: none;
+      }
+      [data-theme="dark"] .theme-toggle .icon-sun {
+        display: none;
+      }
+      [data-theme="dark"] .theme-toggle .icon-moon {
+        display: block;
+      }
+
+      /* Loading */
+      .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 10000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+      }
+      .loading-overlay.active {
+        display: flex;
+      }
+      .spinner {
+        width: 50px;
+        height: 50px;
+        border: 3px solid var(--border);
+        border-top-color: var(--accent-green);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        background: var(--surface);
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Animations */
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes scaleIn {
+        from {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .stat-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 0.75rem;
+        }
+        .stats-highlight {
+          grid-template-columns: 1fr;
+        }
+        .charts-grid {
+          grid-template-columns: 1fr;
+        }
+        .filter-row {
+          flex-direction: column;
+          align-items: stretch;
+        }
+      }
+      @media (max-width: 480px) {
+        .stat-grid {
+          grid-template-columns: 1fr;
+        }
+        .header-badge {
+          display: none;
+        }
+        .button-group .btn {
+          flex: 1;
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="spinner"></div>
+    </div>
+
+    <div class="container">
+      <div class="header">
+        <div class="header-left">
+          <div class="header-icon"><i class="fa-solid fa-coins"></i></div>
+          <div>
+            <h2>Laporan Keuangan</h2>
+            <p>Cash Flow Management · Pencatatan Transaksi</p>
+          </div>
+        </div>
+        <div class="header-badge">FINANCIAL REPORT</div>
+      </div>
+
+      <div class="button-group">
+        <button id="incomeBtn" class="btn btn-primary">
+          <i class="fa-solid fa-arrow-down"></i> Uang Masuk
+        </button>
+        <button id="expenseBtn" class="btn btn-secondary">
+          <i class="fa-solid fa-arrow-up"></i> Uang Keluar
+        </button>
+      </div>
+
+      <!-- FILTER SECTION -->
+      <div class="filter-section">
+        <div class="filter-row">
+          <div class="filter-group">
+            <span class="filter-label"
+              ><i class="fa-regular fa-clock"></i> Tampilan:</span
+            >
+            <button class="filter-btn" data-view="hour">Jam</button>
+            <button class="filter-btn active" data-view="day">Hari</button>
+            <button class="filter-btn" data-view="week">Minggu</button>
+            <button class="filter-btn" data-view="month">Bulan</button>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label"
+              ><i class="fa-regular fa-calendar"></i> Rentang:</span
+            >
+            <button class="filter-btn" data-range="all">Semua</button>
+            <button class="filter-btn" data-range="last24hours">24 Jam</button>
+            <button class="filter-btn active" data-range="today">
+              Hari Ini
+            </button>
+            <button class="filter-btn" data-range="last30days">30 Hari</button>
+            <button class="filter-btn" data-range="thisMonth">Bulan Ini</button>
+            <button class="filter-btn" data-range="thisYear">Tahun Ini</button>
+            <button class="filter-btn" data-range="lastYear">Tahun Lalu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAT CARDS -->
+      <div id="stat-cards"></div>
+
+      <!-- STATS HIGHLIGHT (Terbanyak & Terlaris) -->
+      <div class="stats-highlight" id="statsHighlight"></div>
+
+      <!-- TRANSACTION TABLE -->
+      <div class="transaction-section">
+        <div class="section-title">
+          <i class="fa-solid fa-list-ul"></i> Riwayat Transaksi
+        </div>
+        <div style="overflow-x: auto">
+          <table class="transaction-table">
+            <thead>
+              <tr>
+                <th>Tanggal & Waktu</th>
+                <th>Jenis</th>
+                <th>Deskripsi</th>
+                <th>Jumlah</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="transactionList"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CHART 3 IN 1 -->
+      <div class="chart-section">
+        <div class="section-title">
+          <i class="fa-solid fa-chart-line"></i> Grafik Cash Flow
+          <span
+            id="viewLabel"
+            style="font-size: 0.75rem; color: var(--text-muted)"
+            >(per Hari - Agregasi)</span
+          >
+        </div>
+        <div class="chart-wrapper"><canvas id="cashFlowChart"></canvas></div>
+        <div class="chart-legend">
+          <div class="legend-item">
+            <div
+              class="legend-dot"
+              style="background: var(--accent-blue)"
+            ></div>
+            <span>Saldo Akhir</span>
+          </div>
+          <div class="legend-item">
+            <div
+              class="legend-dot"
+              style="background: var(--accent-green)"
+            ></div>
+            <span>Total Pemasukan</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background: var(--accent-red)"></div>
+            <span>Total Pengeluaran</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-section">
+          <div class="section-title">
+            <i class="fa-solid fa-chart-pie"></i> Persentase Total
+          </div>
+          <div class="chart-wrapper"><canvas id="pieChart"></canvas></div>
+        </div>
+        <div class="chart-section">
+          <div class="section-title">
+            <i class="fa-solid fa-chart-bar"></i> Ringkasan
+            <span id="summaryLabel">(per Hari)</span>
+          </div>
+          <div class="chart-wrapper"><canvas id="summaryChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="theme-toggle" id="themeToggle">
+      <i class="fa-solid fa-sun icon-sun"></i>
+      <i class="fa-solid fa-moon icon-moon"></i>
+    </button>
+
+    <div id="transactionModal" class="modal">
+      <div class="modal-content">
+        <h3 id="modalTitle">
+          <i class="fa-solid fa-money-bill-wave"></i> Tambah Transaksi
+        </h3>
+        <input type="text" id="descInput" placeholder="Deskripsi" />
+        <input type="number" id="amountInput" placeholder="Jumlah (Rp)" />
+        <input type="datetime-local" id="datetimeInput" />
+        <div class="modal-actions">
+          <button class="btn-cancel" id="modalCancel">Batal</button>
+          <button class="btn-confirm" id="modalConfirm">Simpan</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ==================== DATA STORAGE ====================
+      let transactions = [];
+      let currentType = "income";
+      let chartInstances = {};
+      let isLoading = false;
+      let currentView = "day";
+      let currentRange = "today";
+
+      // localStorage keys
+      const STORAGE_KEYS = {
+        VIEW: "financial_filter_view",
+        RANGE: "financial_filter_range",
+      };
+
+      function saveFilterState() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.VIEW, currentView);
+          localStorage.setItem(STORAGE_KEYS.RANGE, currentRange);
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+
+      function loadFilterState() {
+        try {
+          const savedView = localStorage.getItem(STORAGE_KEYS.VIEW);
+          const savedRange = localStorage.getItem(STORAGE_KEYS.RANGE);
+          if (savedView && ["hour", "day", "week", "month"].includes(savedView))
+            currentView = savedView;
+          if (
+            savedRange &&
+            [
+              "all",
+              "last24hours",
+              "today",
+              "last30days",
+              "thisMonth",
+              "thisYear",
+              "lastYear",
+            ].includes(savedRange)
+          )
+            currentRange = savedRange;
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+
+      function updateFilterButtonsUI() {
+        document.querySelectorAll("[data-view]").forEach((btn) => {
+          if (btn.dataset.view === currentView) btn.classList.add("active");
+          else btn.classList.remove("active");
+        });
+        document.querySelectorAll("[data-range]").forEach((btn) => {
+          if (btn.dataset.range === currentRange) btn.classList.add("active");
+          else btn.classList.remove("active");
+        });
+      }
+
+      function showLoading() {
+        document.getElementById("loadingOverlay").classList.add("active");
+      }
+      function hideLoading() {
+        document.getElementById("loadingOverlay").classList.remove("active");
+      }
+
+      async function withLoading(fn) {
+        if (isLoading) return;
+        isLoading = true;
+        showLoading();
+        try {
+          await fn();
+        } finally {
+          setTimeout(() => {
+            hideLoading();
+            isLoading = false;
+          }, 300);
+        }
+      }
+
+      function loadData() {
+        const saved = localStorage.getItem("financial_transactions");
+        if (saved) {
+          transactions = JSON.parse(saved);
+        } else {
+          const now = new Date();
+          const today = new Date(
+            now.getFullYear(),
+            now.getMonth(),
+            now.getDate(),
+          );
+          const yesterday = new Date(today.getTime() - 86400000);
+          const twoDaysAgo = new Date(today.getTime() - 2 * 86400000);
+          const threeDaysAgo = new Date(today.getTime() - 3 * 86400000);
+          const lastWeek = new Date(today.getTime() - 7 * 86400000);
+          const lastMonth = new Date(today.getTime() - 30 * 86400000);
+          const lastYear = new Date(today.getFullYear() - 1, 0, 1);
+
+          transactions = [
+            {
+              id: Date.now() + 1,
+              type: "income",
+              description: "THR",
+              amount: 500000,
+              date: new Date(today.getTime() + 9 * 3600000).toISOString(),
+            },
+          ];
+        }
+        saveToLocal();
+      }
+
+      function saveToLocal() {
+        localStorage.setItem(
+          "financial_transactions",
+          JSON.stringify(transactions),
+        );
+      }
+
+      function addTransaction(type, description, amount, date) {
+        transactions.push({
+          id: Date.now(),
+          type,
+          description,
+          amount: Math.abs(amount),
+          date: date || new Date().toISOString(),
+        });
+        saveToLocal();
+        withLoading(() => Promise.resolve(renderAll()));
+      }
+
+      window.deleteTransaction = function (id) {
+        withLoading(() => {
+          transactions = transactions.filter((t) => t.id !== id);
+          saveToLocal();
+          renderAll();
+          return Promise.resolve();
+        });
+      };
+
+      function formatRupiah(amount) {
+        return new Intl.NumberFormat("id-ID", {
+          style: "currency",
+          currency: "IDR",
+          minimumFractionDigits: 0,
+        }).format(amount);
+      }
+      function formatDateTime(dateStr) {
+        const d = new Date(dateStr);
+        return d.toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      }
+
+      // ==================== FILTER ====================
+      function isDateInRange(date, range) {
+        const now = new Date();
+        const today = new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          now.getDate(),
+        );
+        const transactionDate = new Date(date);
+        const currentYear = now.getFullYear();
+
+        switch (range) {
+          case "all":
+            return true;
+          case "last24hours":
+            return transactionDate >= new Date(now.getTime() - 24 * 3600000);
+          case "today":
+            return transactionDate >= today;
+          case "last30days":
+            return transactionDate >= new Date(now.getTime() - 30 * 86400000);
+          case "thisMonth":
+            return (
+              transactionDate >= new Date(now.getFullYear(), now.getMonth(), 1)
+            );
+          case "thisYear":
+            return transactionDate >= new Date(currentYear, 0, 1);
+          case "lastYear":
+            return (
+              transactionDate >= new Date(currentYear - 1, 0, 1) &&
+              transactionDate < new Date(currentYear, 0, 1)
+            );
+          default:
+            return true;
+        }
+      }
+
+      function filterTransactionsByRange(transactions, range) {
+        return transactions.filter((t) => isDateInRange(t.date, range));
+      }
+
+      // ==================== AGREGASI ====================
+      function getPeriodKey(date, view) {
+        const d = new Date(date);
+        switch (view) {
+          case "hour":
+            return new Date(
+              d.getFullYear(),
+              d.getMonth(),
+              d.getDate(),
+              d.getHours(),
+            ).getTime();
+          case "day":
+            return new Date(
+              d.getFullYear(),
+              d.getMonth(),
+              d.getDate(),
+            ).getTime();
+          case "week":
+            const weekStart = new Date(d);
+            weekStart.setDate(d.getDate() - d.getDay());
+            return weekStart.getTime();
+          case "month":
+            return new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+          default:
+            return new Date(
+              d.getFullYear(),
+              d.getMonth(),
+              d.getDate(),
+            ).getTime();
+        }
+      }
+
+      function getPeriodLabel(date, view) {
+        const d = new Date(date);
+        switch (view) {
+          case "hour":
+            return `${d.toLocaleDateString("id-ID", { day: "numeric", month: "short" })} ${d.getHours()}:00`;
+          case "day":
+            return d.toLocaleDateString("id-ID", {
+              day: "numeric",
+              month: "short",
+            });
+          case "week":
+            const ws = new Date(d);
+            ws.setDate(d.getDate() - d.getDay());
+            const we = new Date(ws.getTime() + 6 * 86400000);
+            return `${ws.toLocaleDateString("id-ID", { day: "numeric", month: "short" })} - ${we.toLocaleDateString("id-ID", { day: "numeric", month: "short" })}`;
+          case "month":
+            return d.toLocaleDateString("id-ID", {
+              month: "long",
+              year: "numeric",
+            });
+          default:
+            return d.toLocaleDateString("id-ID", {
+              day: "numeric",
+              month: "short",
+            });
+        }
+      }
+
+      function aggregateTransactions(transactions, view) {
+        const aggregated = new Map();
+        transactions.forEach((t) => {
+          const key = getPeriodKey(t.date, view);
+          if (!aggregated.has(key))
+            aggregated.set(key, {
+              key,
+              label: getPeriodLabel(t.date, view),
+              totalIncome: 0,
+              totalExpense: 0,
+              transactions: [],
+            });
+          const group = aggregated.get(key);
+          if (t.type === "income") group.totalIncome += t.amount;
+          else group.totalExpense += t.amount;
+          group.transactions.push(t);
+        });
+        const sorted = Array.from(aggregated.values()).sort(
+          (a, b) => a.key - b.key,
+        );
+        let runningBalance = 0;
+        return sorted.map((group) => {
+          runningBalance =
+            runningBalance + group.totalIncome - group.totalExpense;
+          return {
+            label: group.label,
+            income: group.totalIncome,
+            expense: group.totalExpense,
+            balance: runningBalance,
+            key: group.key,
+            transactions: group.transactions,
+          };
+        });
+      }
+
+      // ==================== STATS HIGHLIGHT ====================
+      function renderStatsHighlight(filtered) {
+        // Pemasukan terbesar
+        let largestIncome = { amount: 0, description: "", date: "" };
+        // Pengeluaran terbesar
+        let largestExpense = { amount: 0, description: "", date: "" };
+        // Kategori terlaris (group by description)
+        const categoryMap = new Map();
+
+        filtered.forEach((t) => {
+          if (t.type === "income" && t.amount > largestIncome.amount) {
+            largestIncome = {
+              amount: t.amount,
+              description: t.description,
+              date: t.date,
+            };
+          }
+          if (t.type === "expense" && t.amount > largestExpense.amount) {
+            largestExpense = {
+              amount: t.amount,
+              description: t.description,
+              date: t.date,
+            };
+          }
+          // Kategori
+          const key = t.description;
+          if (!categoryMap.has(key))
+            categoryMap.set(key, { total: 0, count: 0, type: t.type });
+          const cat = categoryMap.get(key);
+          cat.total += t.amount;
+          cat.count++;
+        });
+
+        // Cari kategori terlaris (pemasukan terbanyak)
+        let topCategory = { description: "", total: 0, type: "" };
+        for (let [desc, data] of categoryMap) {
+          if (data.total > topCategory.total) {
+            topCategory = {
+              description: desc,
+              total: data.total,
+              type: data.type,
+            };
+          }
+        }
+
+        document.getElementById("statsHighlight").innerHTML = `
+        <div class="highlight-card">
+          <div class="highlight-title"><i class="fa-solid fa-trophy" style="color: var(--accent-green);"></i> Pemasukan Terbesar</div>
+          <div class="highlight-item">
+            <span class="highlight-desc">${largestIncome.description || "-"}</span>
+            <span class="highlight-amount income">${largestIncome.amount > 0 ? formatRupiah(largestIncome.amount) : "-"}</span>
+          </div>
+          <div class="highlight-item">
+            <span class="highlight-desc"><i class="fa-regular fa-calendar"></i> Tanggal</span>
+            <span class="highlight-amount">${largestIncome.date ? formatDateTime(largestIncome.date) : "-"}</span>
+          </div>
+        </div>
+        <div class="highlight-card">
+          <div class="highlight-title"><i class="fa-solid fa-trophy" style="color: var(--accent-red);"></i> Pengeluaran Terbesar</div>
+          <div class="highlight-item">
+            <span class="highlight-desc">${largestExpense.description || "-"}</span>
+            <span class="highlight-amount expense">${largestExpense.amount > 0 ? formatRupiah(largestExpense.amount) : "-"}</span>
+          </div>
+          <div class="highlight-item">
+            <span class="highlight-desc"><i class="fa-regular fa-calendar"></i> Tanggal</span>
+            <span class="highlight-amount">${largestExpense.date ? formatDateTime(largestExpense.date) : "-"}</span>
+          </div>
+        </div>
+        <div class="highlight-card">
+          <div class="highlight-title"><i class="fa-solid fa-chart-simple"></i> Kategori Terlaris</div>
+          <div class="highlight-item">
+            <span class="highlight-desc">${topCategory.description || "-"}</span>
+            <span class="highlight-amount ${topCategory.type === "income" ? "income" : "expense"}">${topCategory.total > 0 ? formatRupiah(topCategory.total) : "-"}</span>
+          </div>
+          <div class="highlight-item">
+            <span class="highlight-desc"><i class="fa-regular fa-clock"></i> Jenis</span>
+            <span class="highlight-amount">${topCategory.type === "income" ? "Pemasukan" : "Pengeluaran"}</span>
+          </div>
+        </div>
+      `;
+      }
+
+      // ==================== CHARTS ====================
+      function renderCashFlowChart() {
+        destroyChart("cashFlowChart");
+        const ctx = document.getElementById("cashFlowChart");
+        if (!ctx) return;
+        let filtered = filterTransactionsByRange(transactions, currentRange);
+        if (filtered.length === 0) {
+          showEmptyChart(ctx, "Tidak ada data");
+          return;
+        }
+        const aggregated = aggregateTransactions(filtered, currentView);
+        if (aggregated.length === 0) {
+          showEmptyChart(ctx, "Tidak ada data");
+          return;
+        }
+
+        const labels = aggregated.map((g) => g.label);
+        const balanceData = aggregated.map((g) => g.balance);
+        const incomeData = aggregated.map((g) => g.income);
+        const expenseData = aggregated.map((g) => g.expense);
+        const colors = getChartColors();
+        const viewText = getViewText();
+        document.getElementById("viewLabel").innerHTML =
+          `(per ${viewText} - Agregasi)`;
+
+        chartInstances["cashFlowChart"] = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: "Saldo Akhir",
+                data: balanceData,
+                borderColor: colors.balance,
+                backgroundColor: "transparent",
+                borderWidth: 3,
+                tension: 0.2,
+                pointRadius: 5,
+                pointHoverRadius: 8,
+                pointBackgroundColor: colors.balance,
+                pointBorderColor: "var(--surface)",
+                pointBorderWidth: 2,
+                fill: false,
+              },
+              {
+                label: "Total Pemasukan",
+                data: incomeData,
+                borderColor: colors.income,
+                backgroundColor: "transparent",
+                borderWidth: 2,
+                tension: 0.2,
+                pointRadius: 4,
+                pointHoverRadius: 7,
+                pointBackgroundColor: colors.income,
+                pointBorderColor: "var(--surface)",
+                pointBorderWidth: 2,
+                fill: false,
+              },
+              {
+                label: "Total Pengeluaran",
+                data: expenseData,
+                borderColor: colors.expense,
+                backgroundColor: "transparent",
+                borderWidth: 2,
+                tension: 0.2,
+                pointRadius: 4,
+                pointHoverRadius: 7,
+                pointBackgroundColor: colors.expense,
+                pointBorderColor: "var(--surface)",
+                pointBorderWidth: 2,
+                fill: false,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false, axis: "x" },
+            hover: { mode: "index", intersect: false },
+            plugins: {
+              tooltip: {
+                enabled: true,
+                mode: "index",
+                intersect: false,
+                backgroundColor: "rgba(0,0,0,0.85)",
+                titleColor: "#fff",
+                bodyColor: "#ddd",
+                borderColor: colors.balance,
+                borderWidth: 1,
+                padding: 12,
+                cornerRadius: 8,
+                callbacks: {
+                  title: (items) =>
+                    `📅 ${aggregated[items[0].dataIndex].label}`,
+                  label: (ctx) => {
+                    let label = ctx.dataset.label,
+                      value = ctx.raw;
+                    if (label === "Saldo Akhir")
+                      return `💰 ${label}: ${formatRupiah(value)}`;
+                    if (label === "Total Pemasukan" && value > 0)
+                      return `📈 ${label}: +${formatRupiah(value)}`;
+                    if (label === "Total Pengeluaran" && value > 0)
+                      return `📉 ${label}: -${formatRupiah(value)}`;
+                    return null;
+                  },
+                  footer: (items) => {
+                    const idx = items[0].dataIndex;
+                    if (aggregated[idx]) {
+                      const net =
+                        aggregated[idx].income - aggregated[idx].expense;
+                      return [
+                        `─────────────────`,
+                        `${net >= 0 ? "🟢" : "🔴"} Net Flow: ${net >= 0 ? "+" : ""}${formatRupiah(net)}`,
+                        `📝 ${aggregated[idx].transactions.length} transaksi`,
+                      ];
+                    }
+                    return [];
+                  },
+                },
+              },
+              legend: {
+                position: "top",
+                labels: {
+                  color: colors.text,
+                  font: { size: 11 },
+                  usePointStyle: true,
+                  pointStyle: "circle",
+                },
+              },
+            },
+            scales: {
+              y: {
+                grid: { color: colors.grid },
+                ticks: { callback: (v) => formatRupiah(v), color: colors.text },
+                title: {
+                  display: true,
+                  text: "Jumlah (Rp)",
+                  color: colors.text,
+                },
+              },
+              x: {
+                grid: { color: colors.grid, display: false },
+                ticks: {
+                  color: colors.text,
+                  maxRotation: 45,
+                  autoSkip: true,
+                  maxTicksLimit: 8,
+                },
+                title: {
+                  display: true,
+                  text: `Periode (per ${viewText})`,
+                  color: colors.text,
+                },
+              },
+            },
+          },
+        });
+      }
+
+      function renderSummaryChart() {
+        destroyChart("summaryChart");
+        const ctx = document.getElementById("summaryChart");
+        if (!ctx) return;
+        let filtered = filterTransactionsByRange(transactions, currentRange);
+        if (filtered.length === 0) {
+          showEmptyChart(ctx, "Tidak ada data");
+          return;
+        }
+        const aggregated = aggregateTransactions(filtered, currentView);
+        if (aggregated.length === 0) {
+          showEmptyChart(ctx, "Tidak ada data");
+          return;
+        }
+        const colors = getChartColors();
+        const viewText = getViewText();
+        document.getElementById("summaryLabel").innerHTML = `(per ${viewText})`;
+        chartInstances["summaryChart"] = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: aggregated.map((g) => g.label),
+            datasets: [
+              {
+                label: "Pemasukan",
+                data: aggregated.map((g) => g.income),
+                backgroundColor: colors.income,
+                borderRadius: 6,
+                barPercentage: 0.6,
+              },
+              {
+                label: "Pengeluaran",
+                data: aggregated.map((g) => g.expense),
+                backgroundColor: colors.expense,
+                borderRadius: 6,
+                barPercentage: 0.6,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              tooltip: {
+                callbacks: {
+                  label: (ctx) =>
+                    `${ctx.dataset.label}: ${formatRupiah(ctx.raw)}`,
+                  afterBody: (items) => [
+                    `💰 Saldo akhir: ${formatRupiah(aggregated[items[0].dataIndex].balance)}`,
+                  ],
+                },
+              },
+              legend: {
+                position: "top",
+                labels: {
+                  color: colors.text,
+                  font: { size: 11 },
+                  usePointStyle: true,
+                  pointStyle: "rect",
+                },
+              },
+            },
+            scales: {
+              y: {
+                grid: { color: colors.grid },
+                ticks: { callback: (v) => formatRupiah(v), color: colors.text },
+                beginAtZero: true,
+              },
+              x: {
+                grid: { color: colors.grid },
+                ticks: { color: colors.text, maxRotation: 45 },
+              },
+            },
+          },
+        });
+      }
+
+      function renderPieChart() {
+        destroyChart("pieChart");
+        const ctx = document.getElementById("pieChart");
+        if (!ctx) return;
+        let filtered = filterTransactionsByRange(transactions, currentRange);
+        const totalIncome = filtered
+          .filter((t) => t.type === "income")
+          .reduce((s, t) => s + t.amount, 0);
+        const totalExpense = filtered
+          .filter((t) => t.type === "expense")
+          .reduce((s, t) => s + t.amount, 0);
+        const colors = getChartColors();
+        chartInstances["pieChart"] = new Chart(ctx, {
+          type: "doughnut",
+          data: {
+            labels: ["Pemasukan", "Pengeluaran"],
+            datasets: [
+              {
+                data: [totalIncome, totalExpense],
+                backgroundColor: [colors.income, colors.expense],
+                borderWidth: 2,
+                borderColor: "var(--surface)",
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              tooltip: {
+                callbacks: {
+                  label: (ctx) =>
+                    `${ctx.label}: ${formatRupiah(ctx.raw)} (${((ctx.raw / (totalIncome + totalExpense)) * 100).toFixed(1)}%)`,
+                },
+              },
+              legend: {
+                position: "bottom",
+                labels: {
+                  color: colors.text,
+                  font: { size: 11 },
+                  usePointStyle: true,
+                  pointStyle: "circle",
+                },
+              },
+            },
+            cutout: "60%",
+          },
+        });
+      }
+
+      function showEmptyChart(ctx, message) {
+        if (chartInstances["cashFlowChart"])
+          chartInstances["cashFlowChart"].destroy();
+        chartInstances["cashFlowChart"] = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels: ["Tidak ada data"],
+            datasets: [{ data: [0], borderColor: "gray" }],
+          },
+          options: {
+            plugins: { tooltip: { callbacks: { title: () => message } } },
+          },
+        });
+      }
+
+      function destroyChart(id) {
+        if (chartInstances[id]) {
+          chartInstances[id].destroy();
+          delete chartInstances[id];
+        }
+      }
+
+      function getChartColors() {
+        const dark =
+          document.documentElement.getAttribute("data-theme") === "dark";
+        return {
+          grid: dark ? "#334155" : "#e2e8f0",
+          text: dark ? "#94a3b8" : "#64748b",
+          income: dark ? "#10b981" : "#059669",
+          expense: dark ? "#f87171" : "#dc2626",
+          balance: dark ? "#60a5fa" : "#2563eb",
+        };
+      }
+
+      function getViewText() {
+        switch (currentView) {
+          case "hour":
+            return "Jam";
+          case "day":
+            return "Hari";
+          case "week":
+            return "Minggu";
+          case "month":
+            return "Bulan";
+          default:
+            return "Hari";
+        }
+      }
+
+      function renderStatCards() {
+        let filtered = filterTransactionsByRange(transactions, currentRange);
+        const totalIncome = filtered
+          .filter((t) => t.type === "income")
+          .reduce((s, t) => s + t.amount, 0);
+        const totalExpense = filtered
+          .filter((t) => t.type === "expense")
+          .reduce((s, t) => s + t.amount, 0);
+        const balance = totalIncome - totalExpense;
+        const transactionCount = filtered.length;
+        let rangeLabel = "";
+        switch (currentRange) {
+          case "all":
+            rangeLabel = "Semua Waktu";
+            break;
+          case "last24hours":
+            rangeLabel = "24 Jam Terakhir";
+            break;
+          case "today":
+            rangeLabel = "Hari Ini";
+            break;
+          case "last30days":
+            rangeLabel = "30 Hari Terakhir";
+            break;
+          case "thisMonth":
+            rangeLabel = "Bulan Ini";
+            break;
+          case "thisYear":
+            rangeLabel = "Tahun Ini";
+            break;
+          case "lastYear":
+            rangeLabel = "Tahun Lalu";
+            break;
+          default:
+            rangeLabel = "Semua Waktu";
+        }
+        document.getElementById("stat-cards").innerHTML = `
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-icon"><i class="fa-solid fa-wallet"></i></div><div class="stat-title">Saldo (${rangeLabel})</div><div class="stat-value" style="color: ${balance >= 0 ? "var(--accent-blue)" : "var(--accent-red)"}">${formatRupiah(balance)}</div><div class="stat-sub">Total bersih</div></div>
+          <div class="stat-card"><div class="stat-icon"><i class="fa-solid fa-arrow-down"></i></div><div class="stat-title">Pemasukan (${rangeLabel})</div><div class="stat-value" style="color: var(--accent-green)">${formatRupiah(totalIncome)}</div><div class="stat-sub">Total masuk</div></div>
+          <div class="stat-card"><div class="stat-icon"><i class="fa-solid fa-arrow-up"></i></div><div class="stat-title">Pengeluaran (${rangeLabel})</div><div class="stat-value" style="color: var(--accent-red)">${formatRupiah(totalExpense)}</div><div class="stat-sub">Total keluar</div></div>
+          <div class="stat-card"><div class="stat-icon"><i class="fa-solid fa-receipt"></i></div><div class="stat-title">Transaksi (${rangeLabel})</div><div class="stat-value">${transactionCount}</div><div class="stat-sub">${filtered.filter((t) => t.type === "income").length} masuk, ${filtered.filter((t) => t.type === "expense").length} keluar</div></div>
+        </div>
+      `;
+        renderStatsHighlight(filtered);
+      }
+
+      function renderTransactionList() {
+        let filtered = filterTransactionsByRange(transactions, currentRange);
+        const tbody = document.getElementById("transactionList");
+        if (filtered.length === 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="5" class="empty-state">Belum ada transaksi untuk periode ini</td></tr>';
+          return;
+        }
+        tbody.innerHTML = filtered
+          .sort((a, b) => new Date(b.date) - new Date(a.date))
+          .map(
+            (t) => `
+        <tr><td style="white-space: nowrap;">${formatDateTime(t.date)}</td><td><span class="${t.type === "income" ? "income" : "expense"}"><i class="fa-solid fa-${t.type === "income" ? "arrow-down" : "arrow-up"}"></i> ${t.type === "income" ? "Pemasukan" : "Pengeluaran"}</span></td><td>${escapeHtml(t.description)}</td><td class="${t.type === "income" ? "income" : "expense"}">${formatRupiah(t.amount)}</td><td><button class="delete-btn" onclick="deleteTransaction(${t.id})"><i class="fa-solid fa-trash"></i></button></td></tr>
+      `,
+          )
+          .join("");
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement("div");
+        div.textContent = str;
+        return div.innerHTML;
+      }
+      function renderAllCharts() {
+        renderCashFlowChart();
+        renderPieChart();
+        renderSummaryChart();
+      }
+      function renderAll() {
+        renderStatCards();
+        renderTransactionList();
+        renderAllCharts();
+      }
+
+      function updateFilters() {
+        updateFilterButtonsUI();
+        saveFilterState();
+        withLoading(() => Promise.resolve(renderAll()));
+      }
+
+      // ==================== MODAL ====================
+      const modal = document.getElementById("transactionModal");
+      const modalTitle = document.getElementById("modalTitle");
+      const descInput = document.getElementById("descInput");
+      const amountInput = document.getElementById("amountInput");
+      const datetimeInput = document.getElementById("datetimeInput");
+
+      function openModal(type) {
+        currentType = type;
+        modalTitle.innerHTML =
+          type === "income"
+            ? '<i class="fa-solid fa-arrow-down"></i> Uang Masuk'
+            : '<i class="fa-solid fa-arrow-up"></i> Uang Keluar';
+        descInput.value = "";
+        amountInput.value = "";
+        datetimeInput.value = new Date().toISOString().slice(0, 16);
+        modal.classList.add("active");
+      }
+      function closeModal() {
+        modal.classList.remove("active");
+      }
+      function confirmModal() {
+        const description = descInput.value.trim(),
+          amount = parseFloat(amountInput.value),
+          date = datetimeInput.value;
+        if (!description) {
+          alert("Masukkan deskripsi!");
+          return;
+        }
+        if (isNaN(amount) || amount <= 0) {
+          alert("Masukkan jumlah yang valid!");
+          return;
+        }
+        if (!date) {
+          alert("Masukkan tanggal dan waktu!");
+          return;
+        }
+        addTransaction(
+          currentType,
+          description,
+          amount,
+          new Date(date).toISOString(),
+        );
+        closeModal();
+      }
+
+      // ==================== THEME ====================
+      const html = document.documentElement;
+      const themeBtn = document.getElementById("themeToggle");
+      const savedTheme = localStorage.getItem("theme") || "light";
+      html.setAttribute("data-theme", savedTheme);
+      themeBtn.addEventListener("click", () => {
+        const next =
+          html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        html.setAttribute("data-theme", next);
+        localStorage.setItem("theme", next);
+        renderAllCharts();
+      });
+
+      // ==================== EVENT LISTENERS ====================
+      document
+        .getElementById("incomeBtn")
+        .addEventListener("click", () => openModal("income"));
+      document
+        .getElementById("expenseBtn")
+        .addEventListener("click", () => openModal("expense"));
+      document
+        .getElementById("modalConfirm")
+        .addEventListener("click", confirmModal);
+      document
+        .getElementById("modalCancel")
+        .addEventListener("click", closeModal);
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+      });
+      document.querySelectorAll("[data-view]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          currentView = btn.dataset.view;
+          updateFilters();
+        }),
+      );
+      document.querySelectorAll("[data-range]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          currentRange = btn.dataset.range;
+          updateFilters();
+        }),
+      );
+
+      // ==================== INIT ====================
+      loadData();
+      loadFilterState();
+      updateFilterButtonsUI();
+      renderAll();
+    </script>
+  </body>
+</html>
