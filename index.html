@@ -1624,6 +1624,18 @@
       const datetimeInput = document.getElementById("datetimeInput");
 
       function openModal(type) {
+        const now = new Date();
+        const pad = (n) => n.toString().padStart(2, "0");
+        const localDatetime =
+          now.getFullYear() +
+          "-" +
+          pad(now.getMonth() + 1) +
+          "-" +
+          pad(now.getDate()) +
+          "T" +
+          pad(now.getHours()) +
+          ":" +
+          pad(now.getMinutes());
         currentType = type;
         modalTitle.innerHTML =
           type === "income"
@@ -1631,7 +1643,7 @@
             : '<i class="fa-solid fa-arrow-up"></i> Uang Keluar';
         descInput.value = "";
         amountInput.value = "";
-        datetimeInput.value = new Date().toISOString().slice(0, 16);
+        datetimeInput.value = localDatetime;
         modal.classList.add("active");
       }
       function closeModal() {
